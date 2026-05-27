@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ClassificheXlsxTest < ActiveSupport::TestCase
+  include ActiveSupport::Testing::TimeHelpers
+
   setup do
     Materia.find_or_create_by!(codice: 200)  { |m| m.nome = "Linguaggi";  m.ordine = 10 }
     Materia.find_or_create_by!(codice: 300)  { |m| m.nome = "Discipline"; m.ordine = 20 }
@@ -98,5 +100,30 @@ class ClassificheXlsxTest < ActiveSupport::TestCase
 
     expected = RigaCapo.where(classe: classe, materia: materia).count
     assert_equal expected, righe.rows.to_a.drop(1).size
+  end
+
+  test "filename completo deriva dal basename del caricamento" do
+    Caricamento.last.update!(filename: "capo 2025.txt", caricato_il: Time.utc(2026, 5, 27))
+    travel_to(Time.utc(2026, 5, 27)) do
+      assert_equal "classifiche_capo_2025_20260527.xlsx", ClassificheXlsx.new.filename
+    end
+  end
+
+  test "filename filtrato include classe e codice materia" do
+    sample = RigaCapo.where("sezioni > 0").first
+    travel_to(Time.utc(2026, 5, 27)) do
+      service = ClassificheXlsx.new(classe: sample.classe, materia: sample.materia)
+      assert_equal "classifica_C#{sample.classe}_#{sample.materia.codice}_20260527.xlsx",
+                   service.filename
+    end
+  end
+
+  test "freeze pane attivo sulla prima riga di ogni foglio" do
+    package = ClassificheXlsx.new.call
+    package.workbook.worksheets.each do |sheet|
+      pane = sheet.sheet_view.pane
+      assert_equal "frozen", pane.state.to_s, "pane non frozen su #{sheet.name}"
+      assert_equal 1, pane.y_split, "y_split non 1 su #{sheet.name}"
+    end
   end
 end

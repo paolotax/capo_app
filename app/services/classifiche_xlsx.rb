@@ -32,11 +32,36 @@ class ClassificheXlsx
     package
   end
 
+  def filename
+    date = Time.current.strftime("%Y%m%d")
+    if @classe && @materia
+      "classifica_C#{@classe}_#{@materia.codice}_#{date}.xlsx"
+    else
+      base = File.basename(ultimo_caricamento.filename.to_s, ".*")
+      slug = base.gsub(/[^a-zA-Z0-9_-]+/, "_").squeeze("_").gsub(/\A_|_\z/, "")
+      "classifiche_#{slug}_#{date}.xlsx"
+    end
+  end
+
   private
+
+  def ultimo_caricamento
+    @ultimo_caricamento ||= Caricamento.order(:caricato_il).last
+  end
+
+  def freeze_header(sheet)
+    sheet.sheet_view.pane do |pane|
+      pane.state = :frozen
+      pane.y_split = 1
+      pane.top_left_cell = "A2"
+      pane.active_pane = :bottom_left
+    end
+  end
 
   def build_titoli(workbook)
     workbook.add_worksheet(name: SHEET_TITOLI) do |sheet|
       sheet.add_row TITOLI_HEADER, style: @header_style
+      freeze_header(sheet)
       coppie.each do |classe, materia|
         righe = ClassificaQuery.new(classe: classe, materia: materia).righe
         righe.each_with_index do |r, i|
@@ -79,6 +104,7 @@ class ClassificheXlsx
   def build_editori(workbook)
     workbook.add_worksheet(name: SHEET_EDITORI) do |sheet|
       sheet.add_row EDITORI_HEADER, style: @header_style
+      freeze_header(sheet)
       coppie.each do |classe, materia|
         righe = ClassificaEditoreQuery.new(classe: classe, materia: materia).righe
         righe.each_with_index do |r, i|
@@ -104,6 +130,7 @@ class ClassificheXlsx
   def build_righe(workbook)
     workbook.add_worksheet(name: SHEET_RIGHE) do |sheet|
       sheet.add_row RIGHE_HEADER, style: @header_style
+      freeze_header(sheet)
       righe_grezze_scope.find_each do |riga|
         sheet.add_row [
           riga.classe,
