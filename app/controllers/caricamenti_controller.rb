@@ -12,6 +12,11 @@ class CaricamentiController < ApplicationController
     redirect_to classifica_path, notice: "File caricato. Classifiche aggiornate."
   rescue StandardError => e
     Rails.logger.error("[Caricamento] #{e.class}: #{e.message}")
+    Sentry.capture_exception(e, extra: {
+      filename: params[:file].try(:original_filename),
+      content_type: params[:file].try(:content_type),
+      size: params[:file].try(:size)
+    })
     @error = "Errore nell'import: #{e.message}"
     render :new, status: :unprocessable_content
   end
