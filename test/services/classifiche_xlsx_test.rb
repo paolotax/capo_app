@@ -38,4 +38,22 @@ class ClassificheXlsxTest < ActiveSupport::TestCase
       assert_equal sezioni.sort.reverse, sezioni, "ordine Sezioni DESC nel blocco"
     end
   end
+
+  test "foglio editori ha header atteso e una riga per editore distinto" do
+    package = ClassificheXlsx.new.call
+    sheet = package.workbook.worksheets.find { |s| s.name == "Classifiche editori" }
+
+    header = sheet.rows.first.cells.map(&:value)
+    assert_equal ["Classe", "Materia codice", "Materia", "Posizione", "Editore",
+                  "Sezioni", "Alunni", "Titoli", "Quota"],
+                 header
+
+    body = sheet.rows.to_a.drop(1)
+    assert body.any?, "foglio editori non deve essere vuoto"
+
+    body.group_by { |r| [r.cells[0].value, r.cells[1].value] }.each do |_pair, righe|
+      sezioni = righe.map { |r| r.cells[5].value.to_i }
+      assert_equal sezioni.sort.reverse, sezioni
+    end
+  end
 end
