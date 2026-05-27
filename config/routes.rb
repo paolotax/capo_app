@@ -12,6 +12,7 @@ Rails.application.routes.draw do
 
   resources :caricamenti, only: %i[new create destroy]
   resource  :classifica,   only: :show
+  resource  :esportazione, only: :show, controller: "esportazioni", defaults: { format: :xlsx }
 
   root "classifiche#show"
 end
