@@ -6,7 +6,8 @@ module CaricamentoCapo
       end
 
       def call
-        File.foreach(@path, chomp: true).filter_map { |line| parse_row(line) }
+        text = File.binread(@path).force_encoding("Windows-1252").encode("UTF-8")
+        text.each_line.filter_map { |raw| parse_row(raw.chomp) }
       end
 
       private
