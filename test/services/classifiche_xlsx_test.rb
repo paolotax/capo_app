@@ -56,4 +56,22 @@ class ClassificheXlsxTest < ActiveSupport::TestCase
       assert_equal sezioni.sort.reverse, sezioni
     end
   end
+
+  test "foglio righe grezze contiene tutte le RigaCapo del caricamento" do
+    package = ClassificheXlsx.new.call
+    sheet = package.workbook.worksheets.find { |s| s.name == "Righe grezze" }
+
+    header = sheet.rows.first.cells.map(&:value)
+    assert_equal ["Classe", "Materia codice", "Materia", "ISBN", "Titolo", "Autore",
+                  "Editore codice", "Editore", "Sezioni", "Alunni", "Anno",
+                  "Tipo libro", "Flag A", "Flag B", "Flag D", "Scorrimento"],
+                 header
+
+    body = sheet.rows.to_a.drop(1)
+    assert_equal RigaCapo.count, body.size
+
+    valori_scorrimento = body.map { |r| r.cells[15].value }.uniq
+    assert (valori_scorrimento - %w[sì no]).empty?,
+           "Scorrimento deve essere 'sì' o 'no', visti: #{valori_scorrimento.inspect}"
+  end
 end

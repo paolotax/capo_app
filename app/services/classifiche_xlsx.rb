@@ -9,6 +9,10 @@ class ClassificheXlsx
   EDITORI_HEADER = ["Classe", "Materia codice", "Materia", "Posizione", "Editore",
                     "Sezioni", "Alunni", "Titoli", "Quota"].freeze
 
+  RIGHE_HEADER = ["Classe", "Materia codice", "Materia", "ISBN", "Titolo", "Autore",
+                  "Editore codice", "Editore", "Sezioni", "Alunni", "Anno",
+                  "Tipo libro", "Flag A", "Flag B", "Flag D", "Scorrimento"].freeze
+
   def initialize(classe: nil, materia: nil)
     @classe  = classe
     @materia = materia
@@ -98,6 +102,35 @@ class ClassificheXlsx
   end
 
   def build_righe(workbook)
-    workbook.add_worksheet(name: SHEET_RIGHE) { |_sheet| }
+    workbook.add_worksheet(name: SHEET_RIGHE) do |sheet|
+      sheet.add_row RIGHE_HEADER, style: @header_style
+      righe_grezze_scope.find_each do |riga|
+        sheet.add_row [
+          riga.classe,
+          riga.materia.codice,
+          riga.materia.nome,
+          riga.isbn,
+          riga.titolo,
+          riga.autore,
+          riga.editore_codice,
+          riga.editore,
+          riga.sezioni,
+          riga.alunni,
+          riga.anno,
+          riga.tipo_libro,
+          riga.flag_a,
+          riga.flag_b,
+          riga.flag_d,
+          riga.scorrimento ? "sì" : "no"
+        ]
+      end
+    end
+  end
+
+  def righe_grezze_scope
+    scope = RigaCapo.includes(:materia)
+    scope = scope.where(classe: @classe)   if @classe
+    scope = scope.where(materia: @materia) if @materia
+    scope.joins(:materia).order("materie.ordine ASC, righe_capo.classe ASC, righe_capo.isbn ASC")
   end
 end
