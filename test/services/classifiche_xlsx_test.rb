@@ -74,4 +74,29 @@ class ClassificheXlsxTest < ActiveSupport::TestCase
     assert (valori_scorrimento - %w[sì no]).empty?,
            "Scorrimento deve essere 'sì' o 'no', visti: #{valori_scorrimento.inspect}"
   end
+
+  test "modalità filtrata limita tutti e tre i fogli a una coppia (classe, materia)" do
+    sample = RigaCapo.where("sezioni > 0").first
+    classe  = sample.classe
+    materia = sample.materia
+
+    package = ClassificheXlsx.new(classe: classe, materia: materia).call
+
+    titoli  = package.workbook.worksheets.find { |s| s.name == "Classifiche titoli" }
+    editori = package.workbook.worksheets.find { |s| s.name == "Classifiche editori" }
+    righe   = package.workbook.worksheets.find { |s| s.name == "Righe grezze" }
+
+    titoli.rows.to_a.drop(1).each do |row|
+      assert_equal classe,         row.cells[0].value
+      assert_equal materia.codice, row.cells[1].value
+    end
+
+    editori.rows.to_a.drop(1).each do |row|
+      assert_equal classe,         row.cells[0].value
+      assert_equal materia.codice, row.cells[1].value
+    end
+
+    expected = RigaCapo.where(classe: classe, materia: materia).count
+    assert_equal expected, righe.rows.to_a.drop(1).size
+  end
 end
