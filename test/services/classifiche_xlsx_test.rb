@@ -18,4 +18,24 @@ class ClassificheXlsxTest < ActiveSupport::TestCase
     names = package.workbook.worksheets.map(&:name)
     assert_equal ["Classifiche titoli", "Classifiche editori", "Righe grezze"], names
   end
+
+  test "foglio titoli ha header atteso e contenuto aggregato per coppia" do
+    package = ClassificheXlsx.new.call
+    sheet = package.workbook.worksheets.find { |s| s.name == "Classifiche titoli" }
+
+    header = sheet.rows.first.cells.map(&:value)
+    assert_equal ["Classe", "Materia codice", "Materia", "Posizione", "ISBN",
+                  "Titolo", "Autore", "Editore", "Sezioni", "Alunni", "Quota"],
+                 header
+
+    body = sheet.rows.to_a.drop(1)
+    assert body.any?, "foglio titoli non deve essere vuoto"
+    posizioni_uno = body.select { |r| r.cells[3].value == 1 }
+    assert posizioni_uno.any?, "deve esserci almeno una riga con Posizione 1"
+
+    body.group_by { |r| [r.cells[0].value, r.cells[1].value] }.each do |_pair, righe|
+      sezioni = righe.map { |r| r.cells[8].value.to_i }
+      assert_equal sezioni.sort.reverse, sezioni, "ordine Sezioni DESC nel blocco"
+    end
+  end
 end

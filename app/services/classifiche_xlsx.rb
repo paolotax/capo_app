@@ -3,6 +3,9 @@ class ClassificheXlsx
   SHEET_EDITORI = "Classifiche editori".freeze
   SHEET_RIGHE   = "Righe grezze".freeze
 
+  TITOLI_HEADER = ["Classe", "Materia codice", "Materia", "Posizione", "ISBN",
+                   "Titolo", "Autore", "Editore", "Sezioni", "Alunni", "Quota"].freeze
+
   def initialize(classe: nil, materia: nil)
     @classe  = classe
     @materia = materia
@@ -25,7 +28,45 @@ class ClassificheXlsx
   private
 
   def build_titoli(workbook)
-    workbook.add_worksheet(name: SHEET_TITOLI) { |_sheet| }
+    workbook.add_worksheet(name: SHEET_TITOLI) do |sheet|
+      sheet.add_row TITOLI_HEADER, style: @header_style
+      coppie.each do |classe, materia|
+        righe = ClassificaQuery.new(classe: classe, materia: materia).righe
+        righe.each_with_index do |r, i|
+          sheet.add_row(
+            [
+              classe,
+              materia.codice,
+              materia.nome,
+              i + 1,
+              r["isbn"],
+              r["titolo"],
+              r["autore"],
+              r["editore"],
+              r["sezioni"].to_i,
+              r["alunni"].to_i,
+              r["quota"].to_f / 100.0
+            ],
+            style: [nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, @percent_style]
+          )
+        end
+      end
+    end
+  end
+
+  def coppie
+    if @classe && @materia
+      [[@classe, @materia]]
+    else
+      (1..5).flat_map do |classe|
+        Materia.ordinate
+               .joins(:righe_capo)
+               .where(righe_capo: { classe: classe })
+               .where("righe_capo.sezioni > 0")
+               .distinct
+               .map { |m| [classe, m] }
+      end
+    end
   end
 
   def build_editori(workbook)
