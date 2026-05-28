@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   resource  :classifica,     only: :show
   resource  :classifica_144, only: :show, controller: "classifica144"
   resource  :esportazione,   only: :show, controller: "esportazioni", defaults: { format: :xlsx }
+  get       "/editore", to: "editori#show", as: :editore
 
   root "classifiche#show"
 end
