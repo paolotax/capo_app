@@ -57,6 +57,10 @@
               Posizione
               <span class="font-serif italic text-3xl text-orange-700 ml-1"><%= @posizione_144 %></span>
               <span class="ml-1">nella classifica 144</span>
+              <% if @quota_144 %>
+                · quota
+                <span class="font-medium text-orange-700"><%= number_with_precision @quota_144, precision: 1 %>%</span>
+              <% end %>
             </div>
           <% end %>
           <div class="mb-3">
@@ -93,6 +97,7 @@
         <% titolo      = @titoli_per_filtro[filtro] %>
         <% pesato      = @sezioni_per_filtro[filtro] %>
         <% posizione   = @posizione_per_filtro[filtro] %>
+        <% quota       = @quota_per_filtro[filtro] %>
         <% grezze      = righe.sum(&:sezioni) %>
 
         <section class="mb-10">
@@ -106,6 +111,10 @@
                   Posizione
                   <span class="font-serif italic text-xl text-orange-700 mx-1"><%= posizione %></span>
                   nella classifica <%= titolo %>
+                  <% if quota %>
+                    · quota
+                    <span class="font-medium text-orange-700"><%= number_with_precision quota, precision: 1 %>%</span>
+                  <% end %>
                 </span>
               <% end %>
             </div>

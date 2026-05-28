@@ -83,6 +83,15 @@ class EditoreDettaglioQueryTest < ActiveSupport::TestCase
     assert_equal 3, idx[[ 1, 1300, "p3" ]]
   end
 
+  test "quota_in ritorna la percentuale di mercato dell'editore nella classifica-famiglia" do
+    riga(materia: @prima, classe: 1, editore: "EdA", sezioni: 70)
+    riga(materia: @prima, classe: 1, editore: "EdB", sezioni: 30)
+
+    q = EditoreDettaglioQuery.new(editore: "EdA")
+    assert_in_delta 70.0, q.quota_in(:triennio), 0.05
+    assert_nil EditoreDettaglioQuery.new(editore: "EdAssente").quota_in(:triennio)
+  end
+
   test "posizione_in ritorna il rank dell'editore in ciascuna classifica-famiglia" do
     # Triennio: EdLeader davanti, EdA secondo
     riga(materia: @prima, classe: 1, editore: "EdLeader", sezioni: 200)

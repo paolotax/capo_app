@@ -9,9 +9,14 @@ class EditoreDettaglioQuery
 
   # Posizione di questo editore nella classifica-famiglia (es. :triennio).
   def posizione_in(filtro)
-    classifica = (@classifiche_cache ||= {})[filtro] ||= Classifica144Query.new(filtro: filtro).righe
-    idx = classifica.index { |r| r["editore"] == @editore }
+    idx = classifica(filtro).index { |r| r["editore"] == @editore }
     idx ? idx + 1 : nil
+  end
+
+  # Quota di mercato % dell'editore nella classifica-famiglia.
+  def quota_in(filtro)
+    row = classifica(filtro).find { |r| r["editore"] == @editore }
+    row && row["quota"]
   end
 
   def righe_per(filtro)
@@ -56,5 +61,9 @@ class EditoreDettaglioQuery
 
   def coefficienti(filtro)
     Classifica144Query::FILTRI.fetch(filtro).fetch(:coefficienti)
+  end
+
+  def classifica(filtro)
+    (@classifiche_cache ||= {})[filtro] ||= Classifica144Query.new(filtro: filtro).righe
   end
 end
