@@ -11,8 +11,9 @@ Rails.application.routes.draw do
   # get "offline" => "rails/pwa#offline", as: :pwa_offline
 
   resources :caricamenti, only: %i[new create destroy]
-  resource  :classifica,   only: :show
-  resource  :esportazione, only: :show, controller: "esportazioni", defaults: { format: :xlsx }
+  resource  :classifica,     only: :show
+  resource  :classifica_144, only: :show, controller: "classifica144"
+  resource  :esportazione,   only: :show, controller: "esportazioni", defaults: { format: :xlsx }
 
   root "classifiche#show"
 end

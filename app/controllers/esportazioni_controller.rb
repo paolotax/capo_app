@@ -7,7 +7,7 @@ class EsportazioniController < ApplicationController
     classe  = nil if materia.nil?
     materia = nil if classe.nil?
 
-    service = ClassificheXlsx.new(classe: classe, materia: materia)
+    service = ClassificheXlsx.new(classe: classe, materia: materia, kind: filtered_kind)
     send_data service.call.to_stream.read,
               filename:    service.filename,
               type:        Mime[:xlsx],
@@ -19,5 +19,10 @@ class EsportazioniController < ApplicationController
   def filtered_classe
     raw = params[:classe].to_s
     raw.match?(/\A[1-5]\z/) ? raw.to_i : nil
+  end
+
+  def filtered_kind
+    sym = params[:kind].to_s.presence&.to_sym
+    sym if ClassificheXlsx::CLASSIFICA_KINDS.include?(sym)
   end
 end

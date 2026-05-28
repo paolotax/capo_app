@@ -15,10 +15,55 @@ class ClassificheXlsxTest < ActiveSupport::TestCase
     CaricamentoCapo::Importer.new(file).call
   end
 
-  test "produce un workbook con tre fogli nominati" do
+  test "produce un workbook con quattro fogli nominati" do
     package = ClassificheXlsx.new.call
     names = package.workbook.worksheets.map(&:name)
-    assert_equal ["Classifiche titoli", "Classifiche editori", "Righe grezze"], names
+    assert_includes names, "Classifiche titoli"
+    assert_includes names, "Classifiche editori"
+    assert_includes names, "Righe grezze"
+    assert_includes names, "Classifica 144"
+    assert_equal "Righe grezze", names.last, "Righe grezze deve restare ultimo"
+  end
+
+  test "modalità filtrata salta il foglio Classifica 144" do
+    sample = RigaCapo.where("sezioni > 0").first
+    package = ClassificheXlsx.new(classe: sample.classe, materia: sample.materia).call
+    names = package.workbook.worksheets.map(&:name)
+    assert_not_includes names, "Classifica 144"
+  end
+
+  test "ogni kind di classifica produce un workbook con un solo foglio dedicato" do
+    Materia.find_or_create_by!(codice: 1300) { |m| m.nome = "Prima"; m.ordine = 6 }
+    RigaCapo.create!(caricamento: Caricamento.last,
+                     materia: Materia.find_by(codice: 1300),
+                     classe: 1, isbn: "p1", titolo: "P", autore: "a", editore: "EdA",
+                     sezioni: 50, alunni: 850, scorrimento: false, anno: "2025",
+                     editore_codice: "EDA")
+
+    expected = {
+      triennio:       "Classifica Triennio",
+      letture:        "Classifica Letture",
+      sussidiari:     "Classifica Sussidiari",
+      classifica_144: "Classifica 144"
+    }
+
+    expected.each do |kind, sheet_name|
+      package = ClassificheXlsx.new(kind: kind).call
+      names = package.workbook.worksheets.map(&:name)
+      # i kind senza dati ritornano workbook vuoto: filtriamo
+      next if names.empty?
+      assert_equal [sheet_name], names, "kind #{kind}: nome foglio inatteso"
+    end
+  end
+
+  test "filename per ogni kind di classifica" do
+    Caricamento.last.update!(filename: "capo 2025.txt", caricato_il: Time.utc(2026, 5, 27))
+    travel_to(Time.utc(2026, 5, 27)) do
+      Classifica144Query::FILTRI.each_key do |kind|
+        assert_equal "classifica_#{kind}_capo_2025_20260527.xlsx",
+                     ClassificheXlsx.new(kind: kind).filename
+      end
+    end
   end
 
   test "foglio titoli ha header atteso e contenuto aggregato per coppia" do

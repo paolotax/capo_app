@@ -15,7 +15,7 @@
         <div class="flex items-baseline gap-2 px-1">
           <span class="font-serif italic text-3xl leading-none text-orange-700">✺</span>
           <span class="font-serif text-xl tracking-tight">Adozioni</span>
-          <span class="font-serif italic text-orange-700 text-base">2025</span>
+          <span class="font-serif italic text-orange-700 text-base">2026</span>
         </div>
         <div class="mt-1 px-1 text-[11px] uppercase tracking-[0.14em] text-stone-500">
           Classifiche
@@ -43,6 +43,19 @@
                     data-classifiche-target="tabCount"
                     data-tab-count="<%= classe %>"><%= materie.size %></span>
             </button>
+          <% end %>
+        </nav>
+      </div>
+
+      <div>
+        <div class="px-1 pb-2 mb-1 text-[11px] uppercase tracking-[0.14em] text-stone-500
+                    border-b border-stone-200">Aggregate</div>
+        <nav class="flex flex-col gap-0.5">
+          <%= link_to classifica_144_path,
+                class: "grid grid-cols-[28px_1fr] items-center gap-2 px-2.5 py-2
+                        rounded-md text-left text-stone-700 hover:bg-stone-200/60 transition" do %>
+            <span class="font-serif italic text-xl leading-none text-orange-700 text-center">144</span>
+            <span class="text-sm">Classifica per editori</span>
           <% end %>
         </nav>
       </div>
@@ -85,6 +98,8 @@
           <%= @ultimo_caricamento.filename %>
         </span>
         <span class="flex gap-3">
+          <%= link_to "Classifica 144 →", classifica_144_path,
+                class: "text-orange-700 border-b border-orange-700/60 hover:border-orange-700" %>
           <%= link_to "Scarica XLSX ↓", esportazione_path,
                 class: "text-orange-700 border-b border-orange-700/60 hover:border-orange-700" %>
           <%= link_to "Sostituisci file →", new_caricamento_path,
