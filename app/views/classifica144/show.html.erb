@@ -1,6 +1,8 @@
 <% content_for :title, "Classifica #{@titolo}" %>
 
-<% tot_titoli = @righe.sum { |r| r["titoli"].to_i } %>
+<% tot_titoli  = @righe.sum { |r| r["titoli"].to_i } %>
+<% tot_sezioni = @righe.sum { |r| r["sezioni"].to_f } %>
+<% tot_alunni  = @righe.sum { |r| r["alunni"].to_f } %>
 
 <div class="min-h-screen bg-stone-50 text-stone-900">
   <div class="grid grid-cols-1 lg:grid-cols-[248px_1fr]">
@@ -15,7 +17,7 @@
           <span class="font-serif italic text-orange-700 text-base">2026</span>
         </div>
         <div class="mt-1 px-1 text-[11px] uppercase tracking-[0.14em] text-stone-500">
-          Classifiche editori
+          Scuola Primaria
         </div>
       </div>
 
@@ -153,6 +155,20 @@
                 </tr>
               <% end %>
             </tbody>
+            <tfoot>
+              <tr class="bg-stone-50 border-t-2 border-stone-200 font-medium text-stone-900">
+                <td class="py-2.5 pl-5 pr-3"></td>
+                <td class="py-2.5 pr-3 text-[10px] uppercase tracking-[0.12em] text-stone-500">Totale</td>
+                <td class="py-2.5 pr-3 text-right text-stone-500"><%= tot_titoli %></td>
+                <td class="py-2.5 pr-3 text-right">
+                  <%= number_with_delimiter number_with_precision(tot_sezioni, precision: 1, strip_insignificant_zeros: true) %>
+                </td>
+                <td class="py-2.5 pr-3 text-right text-stone-500">
+                  <%= number_with_delimiter number_with_precision(tot_alunni, precision: 0) %>
+                </td>
+                <td class="py-2.5 pr-5 text-right text-xs text-stone-700">100,0%</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       <% else %>

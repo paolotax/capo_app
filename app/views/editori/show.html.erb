@@ -171,6 +171,18 @@
                     </tr>
                   <% end %>
                 </tbody>
+                <tfoot>
+                  <tr class="bg-stone-50 border-t-2 border-stone-200 font-medium text-stone-900">
+                    <td class="py-2.5 pl-5 pr-3" colspan="6">
+                      <span class="text-[10px] uppercase tracking-[0.12em] text-stone-500">Totale</span>
+                      <span class="ml-2 text-xs text-stone-500"><%= righe.size %> titoli</span>
+                    </td>
+                    <td class="py-2.5 pr-3 text-right"><%= number_with_delimiter grezze %></td>
+                    <td class="py-2.5 pr-5 text-right text-stone-500">
+                      <%= number_with_delimiter righe.sum(&:alunni) %>
+                    </td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
           <% else %>
